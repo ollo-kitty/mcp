@@ -1,0 +1,21 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.venv/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Local config overrides (sensitive)
+application-local.yaml
+
+# Local SQLite databases
+*.db
