@@ -1,14 +1,17 @@
+import asyncio
 from datetime import datetime
 
 from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 
-from dd_arch.case.log.i_log_query_case import ILogQueryCase
+from dd_arch.domain.log.service.impl.log_query_service_impl import (
+    LogQueryServiceImpl,
+)
 from dd_arch.types.common.response import Response
 from dd_arch.types.enums.error_code_enum import ErrorCodeEnum
 
 
-def build_log_router(log_query_case: ILogQueryCase) -> APIRouter:
+def build_log_router(log_query_service: LogQueryServiceImpl) -> APIRouter:
     router = APIRouter(prefix="/api", tags=["logs"])
 
     @router.get("/logs", response_model=None)
@@ -26,15 +29,17 @@ def build_log_router(log_query_case: ILogQueryCase) -> APIRouter:
             }.items()
             if value
         }
-        return Response.ok(await log_query_case.list_logs(filters, page, page_size))
+        return Response.ok(
+            await asyncio.to_thread(log_query_service.list_logs, filters, page, page_size)
+        )
 
     @router.get("/logs/stats", response_model=None)
     async def stats():
-        return Response.ok(await log_query_case.stats())
+        return Response.ok(await asyncio.to_thread(log_query_service.stats))
 
     @router.get("/logs/{id}", response_model=None)
     async def get_log(id: int):
-        log = await log_query_case.get_log(id)
+        log = await asyncio.to_thread(log_query_service.get_log, id)
         if log is None:
             return _not_found(f"unknown log: {id}")
         return Response.ok(log)
@@ -45,7 +50,7 @@ def build_log_router(log_query_case: ILogQueryCase) -> APIRouter:
             before_dt = datetime.fromisoformat(before)
         except ValueError:
             return _bad_request("before must be an ISO datetime")
-        return Response.ok(await log_query_case.clear_before(before_dt))
+        return Response.ok(await asyncio.to_thread(log_query_service.clear_before, before_dt))
 
     return router
 

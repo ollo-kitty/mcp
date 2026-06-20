@@ -1,3 +1,4 @@
+import asyncio
 from typing import Any
 from uuid import uuid4
 
@@ -6,22 +7,26 @@ from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from mcp.types import TextContent, Tool
 from starlette.types import Receive, Scope, Send
 
-from dd_arch.case.tool.i_tool_definition_case import IToolDefinitionCase
-from dd_arch.case.tool.i_tool_execute_case import IToolExecuteCase
-from dd_arch.domain.tooldef.model.entity.tool_execute_command_entity import (
+from dd_arch.domain.tool.model.entity.ToolExecuteCommandEntity import (
     ToolExecuteCommandEntity,
+)
+from dd_arch.domain.tool.service.impl.tool_definition_manage_service_impl import (
+    ToolDefinitionManageServiceImpl,
+)
+from dd_arch.domain.tool.service.impl.tool_execute_service_impl import (
+    ToolExecuteServiceImpl,
 )
 
 
 def build_mcp_server(
-    definition_case: IToolDefinitionCase,
-    execute_case: IToolExecuteCase,
+    definition_service: ToolDefinitionManageServiceImpl,
+    execute_service: ToolExecuteServiceImpl,
 ) -> Server:
     server = Server("mcp-tools")
 
     @server.list_tools()
     async def list_tools() -> list[Tool]:
-        definitions = await definition_case.list()
+        definitions = await asyncio.to_thread(definition_service.list)
         return [
             Tool(
                 name=definition.name,
@@ -37,12 +42,9 @@ def build_mcp_server(
         name: str,
         arguments: dict[str, Any] | None,
     ) -> list[TextContent]:
-        result = await execute_case.execute(
-            ToolExecuteCommandEntity.of(
-                name=name,
-                arguments=arguments or {},
-                trace_id=uuid4().hex,
-            )
+        result = await asyncio.to_thread(
+            execute_service.execute,
+            ToolExecuteCommandEntity.of(name=name, arguments=arguments or {}),
         )
         return [TextContent(type="text", text=result)]
 

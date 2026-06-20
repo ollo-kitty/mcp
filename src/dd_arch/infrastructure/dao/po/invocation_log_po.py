@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlalchemy import DateTime, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from dd_arch.infrastructure.config.database import Base
+from dd_arch.app.config.database import Base
 
 
 class InvocationLogPO(Base):

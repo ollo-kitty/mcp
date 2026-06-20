@@ -1,31 +1,25 @@
 [project]
 name = "dd-arch"
 version = "0.1.0"
-description = "DDD 六边形架构 · 真异步高并发 MCP 管理平台"
+description = "DDD 六边形架构 · MCP 工具管理平台"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "dependency-injector",
     "fastapi",
     "uvicorn",
     "mcp>=1.27,<2",
     "sqlalchemy>=2.0.45",
-    "greenlet",
-    "aiomysql",
+    "pymysql",
     "pydantic>=2.13",
     "pyyaml",
-    "click",
-    "httpx",
+    "anyio>=4.14.0",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest",
-    "pytest-asyncio",
-    "aiosqlite",
 ]
-
-[project.scripts]
-dd-arch = "dd_arch.app.cli:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -35,5 +29,4 @@ build-backend = "hatchling.build"
 packages = ["src/dd_arch"]
 
 [tool.pytest.ini_options]
-asyncio_mode = "auto"
 testpaths = ["tests"]

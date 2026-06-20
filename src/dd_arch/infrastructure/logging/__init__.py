@@ -1,3 +1,3 @@
-from dd_arch.infrastructure.logging.async_log_writer import AsyncLogWriter
+from dd_arch.infrastructure.logging.log_writer import LogWriter
 
-__all__ = ["AsyncLogWriter"]
+__all__ = ["LogWriter"]

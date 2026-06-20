@@ -4,7 +4,6 @@ from dd_arch.api.dto.log_stats_response_dto import (
     LogStatsResponseDTO,
     ToolLogStatsResponseDTO,
 )
-from dd_arch.api.dto.server_status_response_dto import ServerStatusResponseDTO
 from dd_arch.api.dto.tool_definition_request_dto import ToolDefinitionRequestDTO
 from dd_arch.api.dto.tool_definition_response_dto import ToolDefinitionResponseDTO
 from dd_arch.api.dto.tool_parameter_dto import ToolParameterDTO
@@ -15,7 +14,6 @@ __all__ = [
     "CallLogResponseDTO",
     "LogPageResponseDTO",
     "LogStatsResponseDTO",
-    "ServerStatusResponseDTO",
     "ToolLogStatsResponseDTO",
     "ToolDefinitionRequestDTO",
     "ToolDefinitionResponseDTO",

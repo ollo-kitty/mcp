@@ -2,34 +2,34 @@ import json
 from datetime import datetime
 from typing import Any, Mapping
 
-from dd_arch.domain.invocation.adapter.repository.i_invocation_log_repository import (
+from dd_arch.domain.log.adapter.repository.i_invocation_log_repository import (
     IInvocationLogRepository,
 )
-from dd_arch.domain.invocation.model.entity.invocation_log_entity import (
+from dd_arch.domain.log.model.entity.invocation_log_entity import (
     InvocationLogEntity,
 )
-from dd_arch.domain.invocation.model.valobj.invocation_status_enum_vo import (
+from dd_arch.domain.log.model.valobj.invocation_status_enum_vo import (
     InvocationStatusEnumVO,
 )
-from dd_arch.infrastructure.dao.i_invocation_log_dao import IInvocationLogDao
+from dd_arch.infrastructure.dao.invocation_log_dao import InvocationLogDao
 from dd_arch.infrastructure.dao.po.invocation_log_po import InvocationLogPO
 from dd_arch.types.common.page_result import PageResult
 
 
 class InvocationLogRepository(IInvocationLogRepository):
-    def __init__(self, dao: IInvocationLogDao) -> None:
+    def __init__(self, dao: InvocationLogDao) -> None:
         self._dao = dao
 
-    async def add(self, log: InvocationLogEntity) -> InvocationLogEntity:
-        po = await self._dao.add(self._to_po(log))
+    def add(self, log: InvocationLogEntity) -> InvocationLogEntity:
+        po = self._dao.add(self._to_po(log))
         return self._to_entity(po)
 
-    async def add_many(self, logs: list[InvocationLogEntity]) -> None:
+    def add_many(self, logs: list[InvocationLogEntity]) -> None:
         if not logs:
             return
-        await self._dao.add_many([self._to_po(log) for log in logs])
+        self._dao.add_many([self._to_po(log) for log in logs])
 
-    async def list(
+    def list(
         self,
         filters: Mapping[str, Any] | None,
         page: int,
@@ -37,7 +37,7 @@ class InvocationLogRepository(IInvocationLogRepository):
     ) -> PageResult[InvocationLogEntity]:
         page = max(page, 1)
         size = max(size, 1)
-        items, total = await self._dao.list(filters, offset=(page - 1) * size, limit=size)
+        items, total = self._dao.list(filters, offset=(page - 1) * size, limit=size)
         return PageResult(
             items=[self._to_entity(po) for po in items],
             total=total,
@@ -45,15 +45,15 @@ class InvocationLogRepository(IInvocationLogRepository):
             page_size=size,
         )
 
-    async def get(self, id: int) -> InvocationLogEntity | None:
-        po = await self._dao.get(id)
+    def get(self, id: int) -> InvocationLogEntity | None:
+        po = self._dao.get(id)
         return None if po is None else self._to_entity(po)
 
-    async def stats(self) -> dict[str, Any]:
-        return await self._dao.stats()
+    def stats(self) -> dict[str, Any]:
+        return self._dao.stats()
 
-    async def delete_before(self, dt: datetime) -> int:
-        return await self._dao.delete_before(dt)
+    def delete_before(self, dt: datetime) -> int:
+        return self._dao.delete_before(dt)
 
     @staticmethod
     def _to_entity(po: InvocationLogPO) -> InvocationLogEntity:

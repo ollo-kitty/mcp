@@ -15,7 +15,7 @@ frontend/node_modules/
 frontend/dist/
 
 # Local config overrides (sensitive)
-application-local.yaml
+src/dd_arch/app/resources/application-local.yaml
 
 # Local SQLite databases
 *.db

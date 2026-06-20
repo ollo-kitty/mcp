@@ -1,13 +1,12 @@
-import inspect
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable
 from typing import Any
 
-from dd_arch.domain.invocation.adapter.port.i_event_publisher_port import (
+from dd_arch.domain.log.adapter.port.i_event_publisher_port import (
     IEventPublisherPort,
 )
 
-EventSubscriber = Callable[[Any], Awaitable[None] | None]
+EventSubscriber = Callable[[Any], None]
 
 
 class EventPublisherPort(IEventPublisherPort):
@@ -22,11 +21,9 @@ class EventPublisherPort(IEventPublisherPort):
     def subscribe(self, subscriber: EventSubscriber) -> None:
         self._subscribers.append(subscriber)
 
-    async def publish(self, event: Any) -> None:
+    def publish(self, event: Any) -> None:
         for subscriber in list(self._subscribers):
             try:
-                result = subscriber(event)
-                if inspect.isawaitable(result):
-                    await result
+                subscriber(event)
             except Exception:
                 self._logger.exception("event subscriber failed")

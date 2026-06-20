@@ -2,26 +2,25 @@ from datetime import datetime
 from typing import Any, Mapping
 
 from sqlalchemy import case, delete, desc, func, select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import Session
 
-from dd_arch.infrastructure.dao.i_invocation_log_dao import IInvocationLogDao
 from dd_arch.infrastructure.dao.po.invocation_log_po import InvocationLogPO
 
 
-class InvocationLogDao(IInvocationLogDao):
-    def __init__(self, session: AsyncSession) -> None:
+class InvocationLogDao:
+    def __init__(self, session: Session) -> None:
         self._session = session
 
-    async def add(self, po: InvocationLogPO) -> InvocationLogPO:
+    def add(self, po: InvocationLogPO) -> InvocationLogPO:
         self._session.add(po)
-        await self._session.flush()
+        self._session.flush()
         return po
 
-    async def add_many(self, items: list[InvocationLogPO]) -> None:
+    def add_many(self, items: list[InvocationLogPO]) -> None:
         self._session.add_all(items)
-        await self._session.flush()
+        self._session.flush()
 
-    async def list(
+    def list(
         self,
         filters: Mapping[str, Any] | None,
         offset: int,
@@ -43,28 +42,28 @@ class InvocationLogDao(IInvocationLogDao):
         for condition in conditions:
             stmt = stmt.where(condition)
             count_stmt = count_stmt.where(condition)
-        total = await self._session.scalar(count_stmt)
-        result = await self._session.execute(
+        total = self._session.scalar(count_stmt)
+        result = self._session.execute(
             stmt.order_by(desc(InvocationLogPO.created_at), desc(InvocationLogPO.id))
             .offset(offset)
             .limit(limit)
         )
         return list(result.scalars().all()), int(total or 0)
 
-    async def get(self, id: int) -> InvocationLogPO | None:
-        return await self._session.get(InvocationLogPO, id)
+    def get(self, id: int) -> InvocationLogPO | None:
+        return self._session.get(InvocationLogPO, id)
 
-    async def stats(self) -> dict[str, Any]:
+    def stats(self) -> dict[str, Any]:
         mcp_only = InvocationLogPO.source == "mcp"
-        total_calls = await self._session.scalar(
+        total_calls = self._session.scalar(
             select(func.count()).select_from(InvocationLogPO).where(mcp_only)
         )
-        error_count = await self._session.scalar(
+        error_count = self._session.scalar(
             select(func.count())
             .select_from(InvocationLogPO)
             .where(mcp_only, InvocationLogPO.status == "error")
         )
-        by_tool_result = await self._session.execute(
+        by_tool_result = self._session.execute(
             select(
                 InvocationLogPO.tool_name,
                 func.count().label("calls"),
@@ -85,8 +84,8 @@ class InvocationLogDao(IInvocationLogDao):
             "by_tool": by_tool,
         }
 
-    async def delete_before(self, dt: datetime) -> int:
-        result = await self._session.execute(
+    def delete_before(self, dt: datetime) -> int:
+        result = self._session.execute(
             delete(InvocationLogPO).where(InvocationLogPO.created_at < dt)
         )
         return int(result.rowcount or 0)
